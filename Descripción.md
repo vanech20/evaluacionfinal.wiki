@@ -16,25 +16,33 @@ El objetivo principal es aplicar distintos filtros (ligeros y de desenfoque) a u
   - `images/` → carpeta de entrada que contiene las imágenes `.bmp`  
   - `results/` → carpeta destino donde se guardan las imágenes procesadas  
 
+
+---
+
 **¿Qué elementos garantizan los resultados esperados?**  
-1. **Verificación de parámetros**  
-   - El programa solicita al usuario (proceso maestro) el tamaño de kernel de desenfoque (debe ser un número impar entre 55 y 155).  
-   - Se valida que el valor esté dentro del rango permitido y que sea impar.  
+1. **Validación de parámetros**  
+ - En `main.c`, se recibe el `kernel_blur` desde línea de comandos, y se valida que sea impar y esté entre 55 y 155.  
+ - En la parte Python, la GUI también verifica que los campos ingresados por el usuario cumplan rangos válidos antes de llamar al ejecutable en C.
+
 2. **Lectura y distribución de archivos**  
-   - El proceso maestro abre la carpeta `images/`, encuentra todos los archivos `.bmp` y almacena sus rutas en un arreglo global (`archivos_global[]`).  
-   - Luego, difunde a todos los procesos (mediante `MPI_Bcast`) tanto el número total de imágenes (`total_global`) como la lista de nombres (`archivos_global`).  
-3. **Paralelismo y sincronización**  
-   - Dentro del nodo maestro (rank 0), se usan secciones OpenMP para:
-     1. Aplicar localmente el filtro de blur a tantas imágenes como sea posible.  
-     2. Repartir trabajo de filtros “ligeros” (grayscale y reflejos) a los procesos ayudantes; después, coordinar con ellos la fase de blur.  
-   - Los procesos ayudantes (ranks 1–11) reciben tareas de filtros ligeros, las ejecutan en paralelo (a su vez usan OpenMP), y después solicitan bloques de imágenes para desenfocar.  
-   - Se usan etiquetas (`TAG_TRABAJO`, `TAG_FIN`, `TAG_PEDIR_BLUR`) para indicar tipo de mensaje y cuándo han terminado las distintas fases.  
-4. **Bloqueos y variables compartidas**  
-   - `omp_lock_t lock_ligeros` garantiza que cada proceso obtenenga un índice distinto (`index_ligeros`) al pedir trabajo de filtros ligeros, evitando condiciones de carrera.  
-   - Variables estáticas (por ejemplo, `index_blur` en el maestro) se protegen con secciones críticas (`#pragma omp critical`) para que cada imagen se procese exactamente una vez.  
+ - `main.c` abre `images/` y construye un arreglo global `char archivos_global[MAX_ARCHIVOS][100]` con las rutas de cada BMP.  
+ - Luego difunde por todo `MPI_COMM_WORLD` tanto el kernel como la lista de imágenes.  
+
+3. **Sincronización y paralelismo**  
+ - **MPI**: el proceso `rank=0` (maestro) reparte tareas a los ayudantes (ranks ≥ 1).  
+ - **OpenMP**: dentro de cada proceso, hay secciones paralelas (`#pragma omp parallel sections`) para aplicar filtros ligeros en 5 hilos simultáneos. Para el blur, se usan bucles `#pragma omp parallel for`.  
+ - Locks (`omp_lock_t lock_ligeros`, `lock_blur`) y secciones críticas (`#pragma omp critical`) garantizan que cada hilo/proceso obtenga un índice distinto al asignar imágenes, evitando condiciones de carrera.
+
+4. **Interfaz amigable**  
+ - `interfaz.py` provee botones para:  
+   1. Seleccionar carpeta de imágenes.  
+   2. Elegir número de procesos MPI y tamaño de kernel.  
+   3. Visualizar mensajes de progreso y mostrar —por ejemplo— un log con líneas como `[Rank 3] Filtros ligeros procesados: imagen1.bmp`.  
+
 5. **Salida unificada**  
-   - Todas las imágenes resultantes—ya sea escala de grises, reflejo (h o v), combinación de ambos, o blur—se escriben en la carpeta `results/`, con nombres construidos dinámicamente por la función `generar_nombre_salida`.  
-   - De este modo, al terminar la ejecución, en `results/` estarán todas las variantes procesadas para cada archivo BMP original.
+ - Todas las imágenes resultantes (grayscale, espejos, blur) se escriben en `results/`, con nombres generados por funciones como `generar_nombre_salida` en C (por ejemplo: `nombre_grayscale.bmp`, `nombre_blur_101.bmp`).  
+ - Al finalizar, `main.c` escribe un archivo `results.txt` con métricas (tiempo total, número de bytes procesados, MIPS estimados, MB/s, etc.).  
+ - La parte Python puede leer ese `results.txt` y mostrarlo en la ventana de la GUI.
 
 Con toda esta arquitectura, se asegura que:  
 - No haya solapamiento de trabajo (cada imagen se procesa una sola vez).  
