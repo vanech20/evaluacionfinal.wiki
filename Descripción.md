@@ -46,3 +46,4 @@ Con toda esta arquitectura, se asegura que:
   - `interfaz.py`: GUI desarrollada con PyQt5 (o Flask, según versión) para que el usuario seleccione carpeta de imágenes, especifique parámetros de ejecución y vea mensajes de progreso.  
 
 - **Estructura de carpetas (en el repositorio)**  
+
