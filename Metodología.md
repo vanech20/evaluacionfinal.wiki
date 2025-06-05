@@ -103,3 +103,32 @@ Esta sección explica detalladamente cómo se diseñó la solución, cuáles son
 
 2. **Compilación (C)**  
 
+- Esto genera el ejecutable `procesar_imagenes` en la raíz del proyecto.
+
+3. **Ejecución Completa**  
+1. Ejecutar la GUI:  
+   ```
+   cd python/
+   python interfaz.py
+   ```  
+   (La interfaz pedirá la carpeta `images/`, número de procesos y kernel).  
+2. Al presionar “Procesar”, la GUI (o `main.py`) lanza algo como:  
+   ```
+   mpirun -np <n> ../procesar_imagenes <kernel>
+   ```
+3. Esperar a que termine `.`, revisar `results/` y `results.txt`.  
+4. En la GUI, hacer clic en “Ver Resultados” o similar para leer y mostrar el contenido de `results.txt`.  
+
+3. **Escalabilidad y Validación**  
+- Probar con distintos tamaños de clúster:  
+  - `mpirun -np 4 ./procesar_imagenes 101`  
+  - `mpirun -np 8 ./procesar_imagenes 101`  
+  - Comparar tiempos en `results.txt`.  
+- Verificar que las imágenes resultantes realmente contengan los filtros correspondientes (abrir algunas con cualquier visor BMP).
+
+---
+
+## 4. Estructura de la Wiki
+
+
+
