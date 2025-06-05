@@ -40,3 +40,9 @@ Con toda esta arquitectura, se asegura que:
 - No haya solapamiento de trabajo (cada imagen se procesa una sola vez).  
 - El usuario pueda verificar rápidamente, en la carpeta `results/`, que cada operación (grayscale, mirrorh, mirrorv, blur) se aplicó correctamente.  
 - El paralelismo distribuido reduzca significativamente el tiempo total de procesamiento.
+
+- **Python 3.x**  
+  - `main.py`: script de orquestación que invoca (vía `subprocess`) el ejecutable generado por la parte en C, recopila parámetros y muestra resultados.  
+  - `interfaz.py`: GUI desarrollada con PyQt5 (o Flask, según versión) para que el usuario seleccione carpeta de imágenes, especifique parámetros de ejecución y vea mensajes de progreso.  
+
+- **Estructura de carpetas (en el repositorio)**  
