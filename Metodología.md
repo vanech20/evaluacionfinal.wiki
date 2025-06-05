@@ -109,7 +109,7 @@ Esta sección explica detalladamente cómo se diseñó la solución, cuáles son
 1. Ejecutar la GUI:  
    ```
    cd python/
-   python interfaz.py
+   python main.py
    ```  
    (La interfaz pedirá la carpeta `images/`, número de procesos y kernel).  
 2. Al presionar “Procesar”, la GUI (o `main.py`) lanza algo como:  
